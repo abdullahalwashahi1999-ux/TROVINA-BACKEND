@@ -12,7 +12,7 @@ from app.models import product as _product_models  # noqa: F401
 from app.models import order as _order_models  # noqa: F401
 from app.models import loyalty as _loyalty_models  # noqa: F401
 
-from app.api.v1 import auth, dashboard
+from app.api.v1 import auth, dashboard, orders, products
 from app.api.v1.auth import limiter
 
 app = FastAPI(
@@ -36,6 +36,9 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(dashboard.router)
+app.include_router(orders.router)
+app.include_router(orders.owner_router)
+app.include_router(products.router)
 
 
 @app.get("/api/v1/health", tags=["System"])
