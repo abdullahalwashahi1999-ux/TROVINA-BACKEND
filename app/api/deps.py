@@ -3,21 +3,25 @@ Dependencies مشتركة: استخراج المستخدم الحالي من JWT
 هذا هو خط الدفاع الحقيقي — وليس إخفاء الأزرار بالواجهة فقط.
 """
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.core.security import decode_token
 from app.models.user import User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+bearer_scheme = HTTPBearer()
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="بيانات الدخول غير صالحة أو منتهية",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    token = credentials.credentials
     payload = decode_token(token)
     if payload is None or payload.get("type") != "access":
         raise credentials_exception
