@@ -4,6 +4,14 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.config import settings
+
+# استيراد كل النماذج هنا يضمن تسجيلها بمحرك SQLAlchemy قبل أي طلب،
+# حتى تُحل العلاقات بين الجداول (مثل Customer -> LoyaltyTier) بدون أخطاء.
+from app.models import user as _user_models  # noqa: F401
+from app.models import product as _product_models  # noqa: F401
+from app.models import order as _order_models  # noqa: F401
+from app.models import loyalty as _loyalty_models  # noqa: F401
+
 from app.api.v1 import auth, dashboard
 from app.api.v1.auth import limiter
 
